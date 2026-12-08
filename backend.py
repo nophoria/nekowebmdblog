@@ -1,11 +1,8 @@
 import markdown2 as md
+import requests
 class Backend():
-  def __init__(self, apikey, blogfile="demo.md", templatefile="template.html"):
-    with open(blogfile, 'r') as f:
-      self.blog = f.read()
-    
-    with open(templatefile, 'r') as f:
-      self.template = f.read()
+  def __init__(self, apikey):
+    self.apikey = apikey
   
   def md_to_html(self, blog):
     '''
@@ -25,14 +22,43 @@ class Backend():
       if substitute_line in line:
         insert_line = template.split("\n").index(line)
         start = line.index("[")
-        indent = start - 1
+        indent = start
     
     new_html = ""
-    new_html += template.split("\n")[insert_line - 1]
+    new_html += template.split("\n")[insert_line - 1] + "\n"
     
-    for line in html:
-      new_html += (" " * indent) + line
+    for line in html.split("\n"):
+      new_html += (" " * indent) + line + "\n"
     
     new_html += template.split("\n")[insert_line + 1]
 
     return new_html
+  
+  def full_convert(self, md, template):
+    '''
+    converts the given md file into html with the given template
+    '''
+    with open(md, 'r') as f:
+      html = self.md_to_html(f.read())
+    
+    with open(template, 'r') as f:
+        new_html = self.html_to_file(html, f.read())
+    
+    return new_html
+  
+  def upload_to_nekoweb(self, file, filename, path, apikey):
+    '''
+    uploads blog post to nekoweb
+    '''
+
+    url = "https://nekoweb.org/api/files/upload"
+
+    files = {"files": [filename, open(file), "application/octet-stream"]}
+    data = {"pathname": path}
+    headers = {
+        "Authorization": apikey
+    }
+
+    response = requests.request("POST", url, data=data, headers=headers, files=files)
+
+    return response.text
