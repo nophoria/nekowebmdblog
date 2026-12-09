@@ -1,4 +1,5 @@
 from backend import *
+import sys
 SITE = "yoursitehere"
 BLOGFILE = "demo.md"
 
@@ -8,4 +9,7 @@ with open("html.temp", 'w') as f:
     f.write(html)
 
 apikey = None
-print(be.upload_to_nekoweb(file="html.temp", filename=f"{BLOGFILE.strip(".md").replace(" ", "-")}.html", path=f"/{SITE}/blog/html/", apikey=apikey))
+if "-u" in sys.argv or "--upload" in sys.argv:
+    print(be.upload_to_nekoweb(file="html.temp", filename=f"{BLOGFILE.strip(".md").replace(" ", "-")}.html", path=f"/{SITE}/blog/html/", apikey=apikey))
+else:
+    print(html)

@@ -1,15 +1,47 @@
-import markdown2 as md
+import markdown_it
 import requests
+from mdit_py_plugins.footnote import footnote_plugin
+from mdit_py_plugins.gfm import gfm_plugin
+from mdit_py_plugins.gfm_autolink import gfm_autolink_plugin
+from mdit_py_plugins.deflist import deflist_plugin
+from mdit_py_plugins.tasklists import tasklists_plugin
+from mdit_py_plugins.anchors import anchors_plugin
+from mdit_py_plugins.container import container_plugin
+from mdit_py_plugins.texmath import texmath_plugin
+from mdit_py_plugins.subscript import sub_plugin
+from mdit_py_plugins.superscript import superscript_plugin
+from mdit_py_plugins.section_ref import section_ref_plugin
+
 class Backend():
   def __init__(self, apikey):
     self.apikey = apikey
+    self.md = markdown_it.MarkdownIt("commonmark")
+    self.md.enable(["replacements", "smartquotes", "linkify", "table"])
+
+    plugins = [
+      footnote_plugin,
+      gfm_plugin,
+      gfm_autolink_plugin,
+      deflist_plugin,
+      tasklists_plugin,
+      anchors_plugin,
+      container_plugin,
+      texmath_plugin,
+      sub_plugin,
+      superscript_plugin,
+      section_ref_plugin
+    ]
+
+    for plugin in plugins:
+      self.md.use(plugin)
+    
   
   def md_to_html(self, blog):
     '''
     converts the given .md file to html to insert into the template
     '''
 
-    html = md.markdown(blog, extras=["tables", "footnotes", "fenced-code-blocks", "latex", "smarty-pants"])
+    html = md.render(blog, extras=["tables", "footnotes", "fenced-code-blocks", "latex", "smarty-pants"])
     return html
   
   def html_to_file(self, html, template):
