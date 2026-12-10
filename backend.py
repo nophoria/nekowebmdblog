@@ -52,7 +52,6 @@ class Backend():
     for line in template_lines:
       if substitute_line in line:
         insert_line = template_lines.index(line) + 1
-        print(f"insert line num: {insert_line}")
         start = line.index("[")
         indent = start
     
