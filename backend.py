@@ -10,30 +10,28 @@ from mdit_py_plugins.container import container_plugin
 from mdit_py_plugins.texmath import texmath_plugin
 from mdit_py_plugins.subscript import sub_plugin
 from mdit_py_plugins.superscript import superscript_plugin
-from mdit_py_plugins.section_ref import section_ref_plugin
 
 class Backend():
   def __init__(self, apikey):
     self.apikey = apikey
-    self.md = markdown_it.MarkdownIt("commonmark")
+
+    self.md = (
+      markdown_it.MarkdownIt("commonmark")
+      .use(footnote_plugin)
+      .use(gfm_plugin)
+      .use(gfm_autolink_plugin)
+      .use(deflist_plugin)
+      .use(tasklists_plugin)
+      .use(anchors_plugin)
+      .use(container_plugin, name="warning")
+      .use(container_plugin, name="error")
+      .use(texmath_plugin)
+      .use(sub_plugin)
+      .use(superscript_plugin)
+    )
+
     self.md.enable(["replacements", "smartquotes", "linkify", "table"])
 
-    plugins = [
-      footnote_plugin,
-      gfm_plugin,
-      gfm_autolink_plugin,
-      deflist_plugin,
-      tasklists_plugin,
-      anchors_plugin,
-      container_plugin,
-      texmath_plugin,
-      sub_plugin,
-      superscript_plugin,
-      section_ref_plugin
-    ]
-
-    for plugin in plugins:
-      self.md.use(plugin)
     
   
   def md_to_html(self, blog):
@@ -41,7 +39,7 @@ class Backend():
     converts the given .md file to html to insert into the template
     '''
 
-    html = md.render(blog, extras=["tables", "footnotes", "fenced-code-blocks", "latex", "smarty-pants"])
+    html = self.md.render(blog)
     return html
   
   def html_to_file(self, html, template):
@@ -50,21 +48,23 @@ class Backend():
     '''
 
     substitute_line = "[!!insert!!]"
-    for line in template.split("\n"):
+    template_lines = template.split("\n")
+    for line in template_lines:
       if substitute_line in line:
-        insert_line = template.split("\n").index(line)
+        insert_line = template_lines.index(line) + 1
+        print(f"insert line num: {insert_line}")
         start = line.index("[")
         indent = start
     
-    new_html = ""
-    new_html += template.split("\n")[insert_line - 1] + "\n"
+    new_html = []
+    new_html += template_lines[:insert_line - 1]
     
     for line in html.split("\n"):
-      new_html += (" " * indent) + line + "\n"
+      new_html += [(" " * indent) + line]
     
-    new_html += template.split("\n")[insert_line + 1]
+    new_html += template_lines[insert_line:]
 
-    return new_html
+    return "\n".join(new_html)
   
   def full_convert(self, md, template):
     '''
